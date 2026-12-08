@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "strict": false, "noUncheckedIndexedAccess": false, "noImplicitAny": false },
+  "include": ["web/**/*.ts"]
+}

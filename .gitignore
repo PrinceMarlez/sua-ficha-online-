@@ -1,0 +1,20 @@
+# Chave e senha de assinatura do APK (nunca publicar)
+keystore/
+*.jks
+*.keystore
+senha.txt
+
+# Fichas de treino reais (dados pessoais)
+*.pdf
+
+# Dependências e arquivos gerados
+node_modules/
+build/
+dist/
+*.apk
+
+# Sistema e editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/

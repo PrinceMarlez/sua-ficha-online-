@@ -1,0 +1,71 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../";
+
+/* VOICE: caderno de treino de academia, frases curtas e diretas.
+   IDEA: a ficha presa na prancheta, com a cor de uma anilha olímpica para cada dia.
+   PICTURE: um boneco que mostra o movimento, com o músculo pintado na cor do dia.
+   COLOUR and TYPE: giz e borracha preta; anilhas vermelha, azul, amarela, verde e grafite; Barlow Condensed + Barlow.
+   LAYOUT: coluna única de celular, cabeçalho fixo com os dias, barra inferior com abas e cronômetro.
+
+   Todo o visual está nos utilitários do Tailwind, dentro dos templates em web/view e web/controller.
+   Este arquivo só guarda o que utilitário não cobre: fontes, tokens, o reset e as animações. */
+
+/* Fontes embutidas (SIL OFL, ver fonts/OFL.txt): o app não usa internet. */
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format('woff2')}
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fonts/barlow-500.woff2) format('woff2')}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fonts/barlow-600.woff2) format('woff2')}
+@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(fonts/barlow-700.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-600.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-700.woff2) format('woff2')}
+
+/* Paleta do app. Claro/escuro pelo sistema (light-dark); data-theme força um dos dois. */
+@layer base {
+  :root{color-scheme:light dark;
+    --bg:light-dark(#f2f2ee,#101113);--card:light-dark(#fff,#1a1c1f);--ink:light-dark(#141518,#f0f0ed);--mut:light-dark(#565a61,#a8acb3);--line:light-dark(#dcdcd6,#303338);--field:light-dark(#efefea,#25282c);--palco:light-dark(#f5f5f1,#222428);
+    --ac:#e6261f;--on:#fff;--perigo:light-dark(#ae120c,#ff8a84);--aviso:light-dark(#8a5300,#ffc457);
+    --fig-corpo:light-dark(#25282c,#e4e5e0);--fig-apoio:light-dark(#c6c8c2,#474b52);--fig-ferro:light-dark(#757a82,#9aa0a8);
+    --press:color-mix(in srgb,var(--ink) 14%,transparent)}
+  :root[data-theme=light]{color-scheme:light}
+  :root[data-theme=dark]{color-scheme:dark}
+  * {min-width:0}
+  button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  button:disabled{cursor:default}
+  :is(input,select,textarea,button,summary):focus-visible,label:focus-within:has(input[type=file]){outline:3px solid var(--ac);outline-offset:2px}
+  h1:focus{outline:none}
+  /* Parágrafo com respiro, como no navegador. O Tailwind zera; onde o layout pede colado, o template usa my-0/mb-0. */
+  p{margin-block:1em}
+}
+
+/* Tokens viram utilitários: bg-card, text-mut, border-line, font-cond, rounded-r2, shadow-sombra... */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-mut: var(--mut);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-palco: var(--palco);
+  --color-ac: var(--ac);
+  --color-on: var(--on);
+  --color-perigo: var(--perigo);
+  --color-aviso: var(--aviso);
+  --color-press: var(--press);
+  --font-sans: Barlow, system-ui, sans-serif;
+  --font-cond: 'Barlow Condensed','Roboto Condensed','Arial Narrow',sans-serif-condensed,sans-serif;
+  --radius-r1: 10px;
+  --radius-r2: 14px;
+  --radius-r3: 20px;
+  --shadow-sombra: 0 1px 2px rgb(0 0 0/.05),0 4px 14px rgb(0 0 0/.05);
+}
+
+@theme {
+  --animate-giro: giro 1.4s linear infinite;
+  --animate-entra: entra .18s ease-out;
+  @keyframes giro { to { transform: rotate(1turn) } }
+  @keyframes entra { from { opacity: 0; transform: translateY(12px) } }
+}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
