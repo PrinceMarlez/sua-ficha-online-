@@ -1,16 +1,18 @@
 import { isObj } from './plano.ts';
 
-export const NOME_APP='Sua Ficha Online';
+export const NOME_APP='Sua Ficha Digital';
 export const fmtT=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 export const num=v=>{const x=parseFloat(String(v==null?'':v).replace(',','.'));return isFinite(x)?x:null};
 export const fm=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:1});
-export const has=o=>o&&typeof o==='object'&&(String(o.kg||'').trim()||String(o.r||'').trim()||o.f);
+export const has=o=>o&&typeof o==='object'&&(String(o.kg||'').trim()||String(o.r||'').trim()||o.f||o.d);
 /* Série feita: marcada no botão de séries, ou com reps anotadas (registros de antes da v1.6). */
 export const feita=o=>!!(isObj(o)&&(o.f||String(o.r||'').trim()));
 /* Série marcada na rodada atual. c='1': é de um treino já concluído (fica no histórico, mas a tela reabre); c='r': marcada de novo no mesmo dia. */
 export const marcada=o=>feita(o)&&o.c!=='1';
+/* Exercício unilateral com o lado direito feito e o esquerdo por fazer (d="1"). A série só conta como marcada depois do segundo lado. */
+export const meia=o=>!!(isObj(o)&&o.d&&!marcada(o));
 export const temKg=o=>!!(isObj(o)&&String(o.kg||'').trim());
-export const mins=d=>Math.round(d.ex.reduce((t,e)=>t+e.s*((e.uni?80:40)+e.p),0)/60+7+(d.cardio[0]+d.cardio[1])/2+5);
+export const mins=d=>Math.round(d.ex.reduce((t,e)=>t+e.s*((e.uni?80:40)+e.p*(e.uni?2:1)),0)/60+7+(d.cardio[0]+d.cardio[1])/2+5);
 
 /* O dia de treino vira às 4h, para um treino depois da meia-noite não se dividir em dois. */
 export const pad=n=>String(n).padStart(2,'0');

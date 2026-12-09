@@ -4,6 +4,12 @@ import { CHECK_EX, CHECK_SET, acoes, aviso, btn, btnFim, caixa, caixaInfo, detal
 import { esc, faixa, nomeEx, nomeTreino, porTempo, repsTxt } from '../model/plano.ts';
 import { Historico } from '../model/historico.ts';
 
+/* Séries diretas por músculo, somando todos os treinos da ficha. Fica recolhido na tela de Treino. */
+function volumeSemanal(){const vol={};T().forEach(d=>d.ex.forEach(e=>vol[e.m]=(vol[e.m]||0)+e.s));
+ const lista=Object.entries(vol);if(!lista.length)return '';const maior=Math.max(20,...Object.values(vol));
+ const linhas=lista.sort((a,b)=>b[1]-a[1]).map(([m,v])=>`<div class="grid grid-cols-[8.6em_minmax(0,1fr)_5.8em] gap-2.5 items-center py-[7px] border-b border-line text-[15px]"><span>${esc(m)}</span><span class="relative h-2.5 bg-field rounded-full"><i class="absolute inset-y-0 left-0 bg-ink rounded-full" style="width:${v/maior*100}%"></i></span><b class="text-right whitespace-nowrap tabular-nums">${v} <small class="font-normal text-mut">séries</small></b></div>`).join('');
+ return `<details class="${detalhes}"><summary class="${resumoD}">Volume semanal<span class="${resumoInfo}">da ficha toda</span></summary><div class="px-3.5 pb-2.5"><p class="${nota} mt-0">Séries diretas por músculo na sua ficha.</p>${linhas}</div></details>`}
+
 /* Restrições anotadas na ficha e prazo de validade. */
 export function avisos(){const p=S.plano;let h='';
  if(p.validade){const dias=Math.round((Date.parse(p.validade)-Date.parse(ui.hoje))/864e5);
@@ -35,6 +41,7 @@ export function vTreino(){const d=T()[ui.d],sets=d.ex.reduce((t,e)=>t+e.s,0),nom
  ${caixaInfo('Como treinar','Deixe 1 a 2 repetições sobrando. Completou todas as repetições em todas as séries? Suba a carga no próximo treino.')}
  ${d.aq.length?`<details class="${detalhes}"><summary class="${resumoD}">Aquecimento<span class="${resumoInfo}">8 min</span></summary><ol class="list-decimal ${LISTA}">${itens(d.aq)}</ol></details>`:''}
  ${ex||`<p class="${nota}">Este treino ainda não tem exercícios. Toque em “Editar treino” para adicionar.</p>`}
+ ${volumeSemanal()}
  ${temCardio||d.al.length?`<details class="${detalhes}"><summary class="${resumoD}">Cardio e alongamento<span class="${resumoInfo}">${d.cardio[1]>0?faixa(d.cardio[0],d.cardio[1])+' min':''}</span></summary>${temCardio?`<p class="${P_DET}"><b>Cardio:</b> ${esc(S.plano.cardioTxt||'esteira, bicicleta ou elíptico, num ritmo em que dá para conversar, mas não cantar.')}</p>`:''}${d.al.length?`<p class="${P_DET}"><b>Alongamento:</b></p><ul class="list-disc ${LISTA}">${itens(d.al)}</ul>`:''}</details>`:''}
  ${ex?`<button type="button" class="${btnFim}" id="fim">Concluir treino</button>`:''}
  <button type="button" class="${btn}" data-act="pdf">Gerar PDF para imprimir</button>

@@ -25,7 +25,7 @@ export function edEx(e,i,total){return `<details class="${detalhes}" data-id="${
  ${campo('Descanso em segundos (0 = sem pausa, para bi-set)',numero('e.p',e.p))}
  ${campo('Músculo principal',opcoes('e.m',MUSCULOS.map(m=>[m,m]),e.m))}
  ${campo('Tipo (define quanto subir a carga)',opcoes('e.tipo',Object.entries(TIPOS).map(([k,v])=>[k,v[0]]),e.tipo))}
- <label class="${marcaCheck}"><input type="checkbox" data-f="e.uni"${e.uni?' checked':''}><span>Um lado de cada vez (leva mais tempo)</span></label>
+ <label class="${marcaCheck}"><input type="checkbox" data-f="e.uni"${e.uni?' checked':''}><span>Um lado de cada vez (dois toques por série, com descanso após cada lado)</span></label>
  <div class="${duas}">${botao('sobe','Subir',i===0)}${botao('desce','Descer',i===total-1)}</div>
  ${botao('delEx','Excluir exercício',false,'perigo')}</div></details>`}
 

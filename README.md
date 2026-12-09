@@ -1,10 +1,10 @@
-# Sua Ficha Online
+# Sua Ficha Digital
 
 Aplicativo Android de ficha de treino: importa a ficha em PDF, mostra um desenho (ou a sua foto) de cada exercício, registra séries e cargas, cronometra o descanso, acompanha peso e cintura e gera a ficha para impressão.
 
 ## Sobre o projeto
 
-Criei este app para resolver um problema real: a ficha de treino da academia vinha em PDF, sem lugar para anotar as cargas nem acompanhar a evolução. O Sua Ficha Online transforma esse PDF em uma ficha interativa no celular e funciona sem internet.
+Criei este app para resolver um problema real: a ficha de treino da academia vinha em PDF, sem lugar para anotar as cargas nem acompanhar a evolução. O Sua Ficha Digital transforma esse PDF em uma ficha interativa no celular e funciona sem internet.
 
 **Principais funcionalidades**
 
@@ -173,7 +173,7 @@ O **tipo** do exercício define o aumento de carga sugerido:
 | Halter | 1 a 2 kg em cada halter |
 | Peso corporal | sem carga; segurar 1 s no alto ou adicionar peso (por tempo: aumentar os segundos) |
 
-### Abas Medidas e Guia
+### Aba Medidas e volume semanal
 
 - **Medidas:**
   - **Treinos do mês:** calendário com um marcador (cor e rótulo do treino) em cada dia treinado, setas para trocar de mês, adesão ("3 de 4 treinos previstos"), séries, carga somada, comparação com o mês anterior e quantas vezes cada treino foi feito.
@@ -182,7 +182,7 @@ O **tipo** do exercício define o aumento de carga sugerido:
   - **Peso e cintura:** registro de hoje no topo (os anteriores ficam em "Registros anteriores"), aviso de quando foi a última medida, gráfico de evolução e quadro com atual, média da semana (e diferença para a semana anterior), mínimo e máximo (se diferentes do atual) e variação desde o início, 7 e 30 dias. Linhas sem dado não aparecem.
   - **Recordes de carga:** "Em [mês]" mostra as marcas batidas (carga estimada para 1 repetição, Epley: kg × (1 + reps ÷ 30), maior que a melhor de antes do mês) e as estreias (exercício sem histórico antes). "Melhores cargas" lista a melhor série de cada exercício, 5 à vista. Série sem repetições anotadas vale a própria carga.
   - Backup.
-- **Guia:** checklist inicial, volume semanal por músculo e orientações gerais de intensidade, progressão, cardio e alimentação.
+- **Volume semanal:** na tela de Treino, um bloco recolhível com as séries diretas por músculo, somando todos os treinos da ficha. Só aparece se a ficha tiver exercícios. O app já teve uma aba Guia; foi removida e só esse bloco ficou.
 
 ### Backup
 
@@ -206,7 +206,7 @@ treino/
     │   ├── estado.ts            S (dados salvos), ui (estado da tela), parse, save
     │   ├── styles/app.css       único CSS: fontes, tokens (@theme), reset e animações; o resto é utilitário Tailwind nos templates
     │   ├── model/               dados e regras, sem tela: tipos, plano, util, registros, fichas, historico, desenhos, leitor, fotos
-    │   ├── view/                funções que devolvem HTML: treino, medidas, fichas, guia, editor, importar, pdf-impressao, cabecalho, componentes
+    │   ├── view/                funções que devolvem HTML: treino, medidas, fichas, editor, importar, pdf-impressao, cabecalho, componentes
     │   └── controller/          eventos e ações: eventos, render, treino, editor, importar, imagens, cronometro, backup, pdf, ponte-android
     ├── scripts/                 build.mjs e empacota.mjs (esbuild + Tailwind)
     ├── package.json             scripts npm (build, test, check) e dependências de desenvolvimento
@@ -246,7 +246,7 @@ Tipagem: só `model/plano.ts`, `fichas.ts`, `historico.ts` e `fotos.ts` têm tip
 | `S` | dados salvos (ficha em uso, outras fichas, registros, medidas, configuração) |
 | `ui` | estado da tela: aba, treino selecionado, dia atual, modo de edição, importação |
 | `render()` | redesenha cabeçalho e conteúdo |
-| `vFichas()` (e `vInicio()` sem nenhuma ficha), `vTreino()`, `vEditor()`, `vImportar()`, `vMedidas()`, `vGuia()` | montam o HTML de cada tela |
+| `vFichas()` (e `vInicio()` sem nenhuma ficha), `vTreino()`, `vEditor()`, `vImportar()`, `vMedidas()` | montam o HTML de cada tela |
 | `derive()` | atualiza o que muda sem redesenhar: progresso, marcas, pesos preenchidos, dicas |
 | `abrirFigura()` | janela do exercício (`<dialog>`) |
 | `adicionaFicha()` | adiciona uma ficha e passa a usá-la; a que estava em uso continua na lista |
@@ -261,7 +261,7 @@ Chaves de `data-k`:
 |---|---|
 | `s\|data\|treino-exercício\|série\|campo` | série (série começa em 0) |
 | `m\|data\|campo` | medida (`peso` ou `cint`) |
-| `c\|item` | item do checklist do Guia |
+| `c\|item` | item do checklist da antiga aba Guia (não é mais usado, mas fica no backup) |
 
 ### Importação
 
@@ -348,6 +348,7 @@ No IndexedDB `sfo-fotos`, loja `fotos`: `id → data:image/...;base64`. Ficam fo
 |---|---|
 | `kg` | carga, como texto (aceita vírgula) |
 | `f` | `"1"` = série marcada |
+| `d` | `"1"` = lado direito feito; só em exercício unilateral (`uni`). O 1º toque grava `d` e inicia o descanso do lado direito; o 2º toque grava `f` e inicia o do esquerdo. `meia(série)` = tem `d` mas ainda não está marcada. Sai ao concluir o treino |
 | `r` | repetições; só em registros anteriores à versão 1.6 |
 | `c` | `"1"` = série de um treino já concluído (fica no histórico, a tela a trata como não feita); `"r"` = concluída e marcada de novo no mesmo dia |
 
@@ -397,7 +398,7 @@ Na pasta `app`:
 python -m http.server 8765 --bind 127.0.0.1
 ```
 
-Abra `http://127.0.0.1:8765`. Os dados do navegador são separados dos do celular. As abas também abrem direto por `#treino`, `#medidas` e `#guia`.
+Abra `http://127.0.0.1:8765`. Os dados do navegador são separados dos do celular. As abas também abrem direto por `#treino` e `#medidas`.
 
 ### Ao alterar o código
 
@@ -460,7 +461,7 @@ Cálculos (`web/model/avaliacao.ts`, com testes): IMC, cintura÷quadril, cintura
 - Não dá para tirar a foto de dentro do app: use a câmera e escolha a imagem depois.
 - Exercício que mudar de treino numa nova importação pode começar um histórico novo.
 - O limite é de 20 fichas. Duas fichas com exercícios de mesmo nome compartilham as cargas; para separar, dê outro nome ao exercício.
-- Os textos do Guia e das regras de progressão são gerais e fixos no código (`web/view/guia.ts` e `web/view/pdf-impressao.ts`).
+- As regras de progressão do PDF são gerais e fixas no código (`web/view/pdf-impressao.ts`).
 - Fazer o mesmo treino duas vezes no dia atualiza o registro daquele dia; não cria um segundo.
 - Apagar o peso de uma série ainda não marcada traz o último de volta. Para registrar sem carga, digite `0`.
 - O app não registra repetições; os registros antigos que as têm continuam aparecendo.

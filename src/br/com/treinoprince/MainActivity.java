@@ -223,7 +223,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void copy(String text) {
             ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-            clipboard.setPrimaryClip(ClipData.newPlainText("Sua Ficha Online", text));
+            clipboard.setPrimaryClip(ClipData.newPlainText("Sua Ficha Digital", text));
         }
 
         /** Abre a tela de impressão do Android, onde dá para escolher "Salvar como PDF". */

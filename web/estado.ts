@@ -34,13 +34,13 @@ try{const c=parse(JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('pm
 /* Abre o treino cujo rótulo é o dia de hoje; se não houver, o primeiro. */
 export const treinoDeHoje=()=>{const hoje=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'][new Date(Date.now()-4*36e5).getDay()];
  return Math.max(0,T().findIndex(t=>t.dia.trim().toUpperCase().replace('SAB','SÁB')===hoje))};
-export const TABS=['treino','medidas','guia'];
+export const TABS=['treino','medidas'];
 /* home: tela Minhas fichas. Abre nela na primeira vez, ou sempre se a pessoa desligou "abrir direto na ficha". */
 export const ui={tab:'treino',d:treinoDeHoje(),hoje:dayKey(),edit:false,importar:null,home:!(S.abrirNaFicha&&S.escolheu),aberto:null,dataMed:'',metrica:'peso'};
 if(TABS.includes(location.hash.slice(1)))ui.tab=location.hash.slice(1);
 
 let storeOk=false;try{localStorage.setItem('pm-t','1');storeOk=localStorage.getItem('pm-t')==='1'}catch(e){}
-export function showStatus(){const el=document.getElementById('st');if(el){el.textContent=storeOk?'Salvo neste celular':'Não está salvando';el.toggleAttribute('data-erro',!storeOk)}}
+export function showStatus(){const el=document.getElementById('st');if(el){el.textContent=storeOk?'':'Não está salvando';el.toggleAttribute('data-erro',!storeOk)}}
 export function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storeOk=true}catch(e){storeOk=false}showStatus()}
 /* O app.js (ainda global) precisa saber se o armazenamento funciona; storeOk fica privado ao módulo. */
 export const armazenamentoOk=()=>storeOk;

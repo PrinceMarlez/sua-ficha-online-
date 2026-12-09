@@ -1,10 +1,10 @@
-import { dataBR, feita, fm, fmtD, isOld, marcada, num } from '../model/util.ts';
+import { dataBR, feita, fm, fmtD, isOld, marcada, meia, num } from '../model/util.ts';
 import { S, T, ui } from '../estado.ts';
 import { detalheMed } from '../view/medidas.ts';
 import { dataMed, vEvolucao, vIndicadores, vResultados } from '../view/avaliacao.ts';
 import { CAMPOS, CAMPO_POR_CHAVE, datasAvaliacao, foraDaFaixa, preenchidos } from '../model/avaliacao.ts';
 import { Historico } from '../model/historico.ts';
-import { dicaPrimeira, dicaProgresso, getK, listaSeries, prevData, serieAtual, setK, setsOf, sugestao } from '../model/registros.ts';
+import { dicaPrimeira, dicaProgresso, getK, ladoAtual, listaSeries, prevData, serieAtual, setK, setsOf, sugestao } from '../model/registros.ts';
 import { render } from './render.ts';
 import { stopT } from './cronometro.ts';
 import { confirmado } from './editor.ts';
@@ -19,12 +19,13 @@ export function derive(){
   for(let j=0;j<n;j++)if(marcada(cur[j]))dn++;
   tot+=n;done+=dn;const card=document.getElementById('e-'+key);if(!card)return;card.toggleAttribute('data-done',dn===n);
   const sa=serieAtual(e,key);card.querySelectorAll('.set').forEach((row,j)=>{row.toggleAttribute('data-atual',j===sa);row.toggleAttribute('data-feita',!!marcada(cur[j]))});
-  card.querySelector('.rcs').textContent=sa<0?(n===1?'Série feita':'Todas as '+n+' feitas'):'Série '+(sa+1)+' de '+n;
+  const lado=ladoAtual(e,key),nomeLado=lado==='D'?'direito':'esquerdo';
+  card.querySelector('.rcs').textContent=sa<0?(n===1?'Série feita':'Todas as '+n+' feitas'):'Série '+(sa+1)+' de '+n+(lado?' · '+nomeLado:'');
   card.querySelector('[data-serie]').disabled=sa<0;if(dn<n)reabertos.delete(key);
-  card.querySelector('.rcb small').textContent=sa<0?'errou? use Desfazer':'toque ao terminar a série';
+  card.querySelector('.rcb small').textContent=sa<0?'errou? use Desfazer':lado?'toque ao terminar o lado '+nomeLado:'toque ao terminar a série';
   /* Bolinhas: feita = cheia; atual = cheia com anel (em "Série 4 de 4" as 4 ficam pintadas). */
   card.querySelectorAll('.dots i').forEach((dot,j)=>{dot.toggleAttribute('data-on',!!marcada(cur[j]));dot.toggleAttribute('data-atual',j===sa)});
-  card.querySelector('[data-desfaz]').disabled=!cur.some(marcada);
+  card.querySelector('[data-desfaz]').disabled=!cur.some(o=>marcada(o)||meia(o));
   /* Exercício feito encolhe, a não ser que tenha sido reaberto ou que a pessoa ainda esteja digitando nele. */
   const ae=document.activeElement,digitando=ae&&ae.tagName==='INPUT'&&card.contains(ae),fechado=dn===n&&!reabertos.has(key)&&!digitando;
   card.toggleAttribute('data-fechado',fechado);const ab=card.querySelector('.abre');ab.textContent=fechado?'Reabrir':'Fechar';ab.setAttribute('aria-expanded',String(!fechado));
@@ -42,7 +43,8 @@ export function derive(){
 /* Reabre os exercícios do treino atual sem apagar nada: as séries marcadas passam a ser histórico. */
 export function concluirTreino(b){const d=T()[ui.d],keys=d.ex.map(e=>d.id+'-'+e.id);
  const falta=d.ex.some(e=>serieAtual(e,d.id+'-'+e.id)>=0);if(falta&&!confirmado(b))return;
- keys.forEach(key=>{setsOf(ui.hoje,key).forEach((o,j)=>{if(marcada(o))setK('s|'+ui.hoje+'|'+key+'|'+j+'|c','1')});reabertos.delete(key)});
+ /* O lado direito pendente (d) não passa para o próximo treino. */
+ keys.forEach(key=>{setsOf(ui.hoje,key).forEach((o,j)=>{const p='s|'+ui.hoje+'|'+key+'|'+j+'|';if(marcada(o))setK(p+'c','1');if(o.d)setK(p+'d','')});reabertos.delete(key)});
  stopT();render();scrollTo(0,0);avisa('Treino concluído e salvo. Exercícios reabertos com os seus pesos.')}
 export function avisa(t){const m=document.getElementById('fimmsg');if(m)m.textContent=t}
 export function deriveMed(){if(!document.getElementById('medres'))return;

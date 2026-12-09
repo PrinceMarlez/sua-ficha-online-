@@ -1,4 +1,4 @@
-import { dayKey, feita, fmtD, has, marcada, temKg } from './util.ts';
+import { dayKey, feita, fmtD, has, marcada, meia, temKg } from './util.ts';
 import { S, T, save, ui } from '../estado.ts';
 import { TIPOS, arr, isObj, nomeEx, nomeTreino, porTempo, repsTxt } from './plano.ts';
 import { Fichas } from './fichas.ts';
@@ -11,6 +11,8 @@ import { CAMPOS, CAMPO_POR_CHAVE, gordura, limpaPerfil, temValor, valor } from '
 export const setsOf=(date,key)=>arr((S.logs[date]||{})[key]);
 export const exDe=key=>{const d=T()[ui.d];return d.ex.find(x=>d.id+'-'+x.id===key)};
 export const serieAtual=(e,key)=>{const cur=setsOf(ui.hoje,key);for(let j=0;j<e.s;j++)if(!marcada(cur[j]))return j;return -1};
+/* Lado da série atual de um exercício unilateral: 'D' (direito, vem primeiro) ou 'E' (esquerdo). null se não for unilateral ou não houver série por fazer. */
+export const ladoAtual=(e,key)=>{const j=serieAtual(e,key);return !e.uni||j<0?null:meia(setsOf(ui.hoje,key)[j])?'E':'D'};
 export const serieTxt=(e,o,un)=>{const kg=String(o.kg||'').trim(),r=String(o.r||'').trim();return (kg?kg+un:e.tipo==='corpo'?'PC':'—')+(r?' × '+r:'')};
 /* "4 séries: 40, 40, 42,5, 42,5 kg" (só "4 séries" se nenhuma carga foi anotada). */
 export const listaSeries=(e,a)=>{const s=a.some(feita)?a.filter(feita):a.filter(has),tem=s.some(o=>String(o.kg||'').trim()||String(o.r||'').trim());

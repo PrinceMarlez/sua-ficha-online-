@@ -1,16 +1,17 @@
-import { dataBR, dayKey, marcada, temKg } from '../model/util.ts';
+import { dataBR, dayKey, marcada, meia, temKg } from '../model/util.ts';
 import { S, TABS, armazenamentoOk, save, ui } from '../estado.ts';
 import { Fichas } from '../model/fichas.ts';
 import { Historico } from '../model/historico.ts';
 import { Desenhos } from '../model/desenhos.ts';
-import { exDe, resumo, serieAtual, setK, setsOf, sugestao } from '../model/registros.ts';
+import { exDe, ladoAtual, resumo, serieAtual, setK, setsOf, sugestao } from '../model/registros.ts';
 import { avisa, concluirTreino, derive, deriveMed, fill, reabertos } from './treino.ts';
 import { abrirFigura, dlg, fotosProntas, janela, todosDaFicha } from './imagens.ts';
 import { render, retomar } from './render.ts';
 import { app } from './ponte-android.ts';
 import { maisTempo, startT, stopT } from './cronometro.ts';
 import { backup, bkmsg, restaurar } from './backup.ts';
-import { confirmado } from './editor.ts';
+import { confirmado, redesenhaTopo } from './editor.ts';
+import { alternaTema } from '../model/tema.ts';
 import { campo, texto } from '../view/editor.ts';
 import { fecharImportacao } from './importar.ts';
 import { gerarPDF } from './pdf.ts';
@@ -31,17 +32,24 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('button')
  else if(b.dataset.serie){const key=b.dataset.serie,e=exDe(key),j=e?serieAtual(e,key):-1;if(j<0)return;
   /* Sem carga digitada, grava a que o campo está mostrando. */
   const o=setsOf(ui.hoje,key)[j]||{},s='s|'+ui.hoje+'|'+key+'|'+j+'|',kg=temKg(o)?'':sugestao(key,j);if(kg)setK(s+'kg',kg);
+  /* Unilateral: o 1º toque fecha o lado direito (d) e já inicia o descanso dele; a série só é marcada (f) no 2º toque, o esquerdo. */
+  const lado=ladoAtual(e,key);
+  if(lado==='D'){setK(s+'d','1');try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}fill();derive();if(e.p>0)startT(e.p,'Descanso · direito');return}
   if(o.c==='1')setK(s+'c','r');
-  setK(s+'f','1');try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}fill();derive();if(e.p>0)startT(e.p)}
- else if(b.dataset.desfaz){const key=b.dataset.desfaz,cur=setsOf(ui.hoje,key);let j=-1;cur.forEach((o,i)=>{if(marcada(o))j=i});if(j<0)return;
-  const s='s|'+ui.hoje+'|'+key+'|'+j+'|';
+  setK(s+'f','1');try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}fill();derive();if(e.p>0)startT(e.p,lado==='E'?'Descanso · esquerdo':undefined)}
+ else if(b.dataset.desfaz){const key=b.dataset.desfaz,e=exDe(key),cur=setsOf(ui.hoje,key);let j=-1;cur.forEach((o,i)=>{if(marcada(o)||meia(o))j=i});if(j<0)return;
+  const s='s|'+ui.hoje+'|'+key+'|'+j+'|',o=cur[j];
+  /* Unilateral desfaz um lado por vez: série completa volta para o esquerdo; só com o direito feito, volta para o direito. */
+  if(e&&e.uni&&o.d&&marcada(o)){if(o.c==='r')setK(s+'c','1');else{setK(s+'f','');setK(s+'r','')}}
+  else if(!marcada(o)){setK(s+'d','');if(o.c!=='1'&&o.kg===sugestao(key,j))setK(s+'kg','')}
   /* Série que já era de um treino concluído volta para o histórico, sem ser apagada. */
-  if(cur[j].c==='r')setK(s+'c','1');else{setK(s+'f','');setK(s+'r','');
+  else if(o.c==='r')setK(s+'c','1');else{setK(s+'f','');setK(s+'r','');
    /* A carga que só repetia o preenchimento sai junto, para um toque errado não entrar no histórico. */
-   if(cur[j].kg===sugestao(key,j))setK(s+'kg','')}
+   if(o.kg===sugestao(key,j))setK(s+'kg','')}
   fill();derive()}
  else if(b.id==='fim')concluirTreino(b);
  else if(b.dataset.abre){const k=b.dataset.abre;if(reabertos.has(k))reabertos.delete(k);else reabertos.add(k);derive()}
+ else if(b.dataset.tema!=null){alternaTema();redesenhaTopo()}
  else if(b.id==='tplus')maisTempo()
  else if(b.id==='tstop')stopT();
  else if(b.id==='bkp')backup();

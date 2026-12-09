@@ -18,8 +18,8 @@ export interface Plano {
 }
 export interface FichaGuardada { id: string; plano: Plano }
 
-/** Uma série anotada. kg e r são texto digitado; f = "1" marcada; c = concluída (ver README, Campos de uma série). */
-export interface Serie { kg?: string; r?: string; f?: string; c?: string }
+/** Uma série anotada. kg e r são texto digitado; f = "1" marcada; d = "1" lado direito feito (só unilateral); c = concluída (ver README, Campos de uma série). */
+export interface Serie { kg?: string; r?: string; f?: string; c?: string; d?: string }
 /** { 'AAAA-MM-DD': { 'treinoId-exercicioId': [série, ...] } } */
 export type Registros = Record<string, Record<string, Serie[]>>;
 /** Chaves de uma avaliação (ver README, Dados). Valores são texto digitado: cm, mm, kg ou %. */
